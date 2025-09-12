@@ -140,7 +140,7 @@ const MovieSearch = () => {
                 </div>
             ) : (
                 <div className='flex flex-wrap justify-center gap-2 sm:gap-5'>
-                    {allMovies.map((movie, index) => (
+                    {filteredMovies.map((movie, index) => (
                         <MovieCard key={movie.id} movie={movie} onCardClick={handleCardClick} />
                     ))}
                 </div>
