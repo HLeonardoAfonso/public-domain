@@ -17,20 +17,19 @@ const MovieCard = ({ movie, onCardClick }) => {
     
             {/* lable */}
             <div className="py-2 flex flex-col ">
-                <h2 className="font-jost text-lg text-white max-w-32 sm:max-w-44 truncate">
+                <h2 className="font-jost  text-sm sm:text-lg text-white max-w-32 sm:max-w-44 sm:truncate flex-wrap">
                     {movie.title}
                 </h2>
         
-                <div className="flex justify-between ">
-                    <p className=" font-jost text-base text-gray-400 ">
+                <div className="flex justify-between items-center">
+                    <p className=" font-jost  sm:text-lg text-sm text-gray-400 ">
                         {movie.year} | {movie.minutes} min
                     </p>
                     {movie.silent &&
-                        <Image
+                        <img
                             src="/silent.png"
-                            width={23}
-                            height={2}
                             alt="Silent Icon"
+                            className=" h-[18px] sm:h-[23px] aspect-auto"
                         />
                     }
                 </div>
