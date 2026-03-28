@@ -1,31 +1,64 @@
 "use client";
 import { useState, useEffect } from "react";
-import MovieCard from "./UI/Card";
+import MovieCardLink from "./UI/MovieCardLink";
 
 const NewIn = () => {
+  const year = 1922;
+  const [yearMovies, setYearMovies] = useState([]);
 
-    const year = 1925;
+  useEffect(() => {
+    fetch(`/api/year/${year}`)
+      .then((r) => r.json())
+      .then(setYearMovies)
+      .catch(console.error);
+  }, []);
 
-    const [yearMovies, setYearMovies] = useState([]);
+  return (
+    <section className="py-4 px-1">
 
-    const fetchYearMovies = async () => {
-        const response = await fetch(`/api/year/${year}`);
-        const data = await response.json();
+      {/* Art Deco section header */}
+      <div className="flex items-center gap-3 mb-6">
+        <div className="h-px flex-1 bg-pd-amber-dk" />
 
-        setYearMovies(data);
-    };
+        <div className="flex flex-col items-center gap-0.5">
+          {/* top ornament row */}
+          <div className="flex items-center gap-2">
+            <svg width="10" height="10" viewBox="0 0 10 10">
+              <polygon points="5,0 10,10 0,10" fill="#7a4e2d"/>
+            </svg>
+            <div className="h-px w-8 bg-pd-amber" />
+            <svg width="10" height="10" viewBox="0 0 10 10">
+              <polygon points="5,0 10,10 0,10" fill="#7a4e2d"/>
+            </svg>
+          </div>
 
-    useEffect(() => {
-        fetchYearMovies();
-    }, []);
+          <h2 className="font-playfair text-pd-gold text-xl sm:text-2xl tracking-wide leading-none whitespace-nowrap px-2">
+            New in Public Domain
+          </h2>
 
-    
-    return (
-        <section className="py-3">
-            <h2 className="text-[28px] text-white font-jost pb-4 ">|| New In Public Domain ||</h2>
-            <MovieCard data={yearMovies} />
-        </section>
-    );
-}
+          {/* sub label */}
+          <span className="font-josefin text-[8px] tracking-[0.45em] uppercase text-pd-amber">
+            Class of {year}
+          </span>
+
+          {/* bottom ornament row */}
+          <div className="flex items-center gap-2">
+            <svg width="10" height="10" viewBox="0 0 10 10">
+              <polygon points="5,10 10,0 0,0" fill="#7a4e2d"/>
+            </svg>
+            <div className="h-px w-8 bg-pd-amber" />
+            <svg width="10" height="10" viewBox="0 0 10 10">
+              <polygon points="5,10 10,0 0,0" fill="#7a4e2d"/>
+            </svg>
+          </div>
+        </div>
+
+        <div className="h-px flex-1 bg-pd-amber-dk" />
+      </div>
+
+      <MovieCardLink data={yearMovies} />
+    </section>
+  );
+};
 
 export default NewIn;

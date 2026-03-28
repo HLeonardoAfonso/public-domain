@@ -1,0 +1,57 @@
+[
+  {
+    "id": "1",
+    "title": "Nosferatu",
+    "minutes": "94",
+    "year": 1922,
+    "poster": "https://upload.wikimedia.org/wikipedia/en/7/73/Lastmanonearth1960s.jpg",
+    "movie": "/movies/nosferatu.mp4",
+    "silent": true,
+    "closed": false,
+    "genres": ["Horror", "Drama"]
+  },
+  {
+    "id": "2",
+    "title": "Dr. Mabuse, the Gambler",
+    "minutes": "242",
+    "year": 1922,
+    "poster": "/posters/mabuse.jpg",
+    "movie": "/movies/mabuse.mp4",
+    "silent": true,
+    "closed": false,
+    "genres": ["Crime", "Thriller"]
+  },
+  {
+    "id": "3",
+    "title": "Häxan",
+    "minutes": "91",
+    "year": 1922,
+    "poster": "/posters/haxan.jpg",
+    "movie": "/movies/haxan.mp4",
+    "silent": true,
+    "closed": false,
+    "genres": ["Documentary", "Horror"]
+  },
+  {
+    "id": "4",
+    "title": "Nanook of the North",
+    "minutes": "79",
+    "year": 1922,
+    "poster": "/posters/nanook.jpg",
+    "movie": "/movies/nanook.mp4",
+    "silent": true,
+    "closed": false,
+    "genres": ["Documentary", "Adventure"]
+  },
+  {
+    "id": "5",
+    "title": "The Phantom Carriage",
+    "minutes": "107",
+    "year": 1921,
+    "poster": "/posters/phantom.jpg",
+    "movie": "/movies/phantom.mp4",
+    "silent": false,
+    "closed": false,
+    "genres": ["Drama", "Fantasy"]
+  }
+]

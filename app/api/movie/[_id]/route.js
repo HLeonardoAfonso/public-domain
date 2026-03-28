@@ -1,50 +1,23 @@
-import Mango from "@/models/movie";
-import connectToMango from "@/utils/database";
-import { NextResponse } from "next/server";
-
-// export async function PUT(request, {params}) {
-//     const { id } = params;
-//     const { editTitle: title, editYear: year } = await request.json();
-//     await connectToMango();
-//     await Movie.findByIdAndUpdate(id, { title, year });
-//     return NextResponse.json({ message: "Movie updated" }, { status: 200 });
-// }
-
-// export async function GET(request, { params }) {
-//     const { id } = params;
-//     await connectToMango();
-//     const movie = await Mango.findOne({ _id: id });
-//     return NextResponse.json({ movie }, { status: 200 });
-// }
-
+import { promises as fs } from 'fs';
+import path from 'path';
 
 export const GET = async (request, { params }) => {
     try {
-        await connectToMango()
-        let id = params
-        console.log("id: ", id);
-        const url = await Mango.findById(id);
-        if (!url) return new Response("Url Not Found", { status: 404 });
-        console.log("url: ", url);
+        const filePath = path.join(process.cwd(), 'public', '1922.json');
+        const fileContents = await fs.readFile(filePath, 'utf8');
+        const movies = JSON.parse(fileContents);
         
-        return new Response(JSON.stringify(url), { status: 200 })
+        const { _id: id } = await params;
+        const movie = movies.find(m => m.id === id);
+        
+        if (!movie) return new Response("Movie Not Found", { status: 404 });
+        
+        return new Response(JSON.stringify(movie), { status: 200 })
 
     } catch (error) {
         return new Response("Internal Server Error", { status: 500 });
     }
-}
-
-
-// export const GET = async ( { params } ) => {
-//     try {
-//         await connectToMango();
-//         const { id } = params;
-//         const movieData = await Mango.find({ _id: id })
-//         return new Response(JSON.stringify(movieData), { status: 200 })
-//     } catch (error) {
-//         return new Response("Failed to fetch movie by Id", { status: 500 })
-//     }
-// } 
+} 
 
 
 

@@ -4,156 +4,166 @@ import { useState, useEffect } from "react";
 import MovieCard from "./UI/Card";
 import MovieModal from "./UI/MovieModal";
 import SearchBarToggle from "./UI/SearchBarToggle";
-import NewIn from "./NewIn";
 
+// ── Loading state ─────────────────────────────────────────────────────────────
+const LoadingScreen = () => (
+  <div className="flex flex-col items-center justify-center mt-24 gap-4">
+    {/* Animated projector dots */}
+    <svg width="48" height="32" viewBox="0 0 48 32" className="animate-pulse">
+      <circle cx="8"  cy="16" r="5" fill="none" stroke="#7a4e2d" strokeWidth="1"/>
+      <circle cx="24" cy="16" r="5" fill="none" stroke="#d4a017" strokeWidth="1"/>
+      <circle cx="40" cy="16" r="5" fill="none" stroke="#7a4e2d" strokeWidth="1"/>
+      <circle cx="8"  cy="16" r="2" fill="#3d2a14"/>
+      <circle cx="24" cy="16" r="2" fill="#7a4e2d"/>
+      <circle cx="40" cy="16" r="2" fill="#3d2a14"/>
+    </svg>
+    <p className="font-playfair text-pd-sepia text-lg italic">
+      Preparing the reel…
+    </p>
+    <p className="font-josefin text-[10px] tracking-[0.35em] uppercase text-pd-muted">
+      Please stand by
+    </p>
+  </div>
+);
+
+// ── Year heading — looks like a silent film title card ────────────────────────
+const YearHeading = ({ year }) => (
+  <div className="flex items-center gap-4 mt-10 mb-5 w-full">
+    <div className="flex-1 h-px bg-pd-amber-dk" />
+    <div className="border border-pd-amber px-5 py-1 flex flex-col items-center">
+      <span className="font-josefin text-[8px] tracking-[0.45em] uppercase text-pd-amber leading-none mb-0.5">
+        Anno
+      </span>
+      <span className="font-playfair text-pd-gold text-2xl leading-none">
+        {year}
+      </span>
+    </div>
+    <div className="flex-1 h-px bg-pd-amber-dk" />
+  </div>
+);
+
+// ── Ornamental section divider ────────────────────────────────────────────────
+const OrnamentsRow = () => (
+  <div className="flex items-center justify-center gap-3 my-6">
+    <div className="h-px w-16 bg-pd-amber-dk" />
+    <svg width="24" height="12" viewBox="0 0 24 12">
+      <polygon points="12,1 23,11 1,11" fill="none" stroke="#7a4e2d" strokeWidth="0.8"/>
+      <circle cx="12" cy="6" r="2" fill="#7a4e2d"/>
+    </svg>
+    <div className="h-px w-16 bg-pd-amber-dk" />
+  </div>
+);
+
+// ── Main component ────────────────────────────────────────────────────────────
 const MovieSearch = () => {
-    const [allMovies, setAllMovies] = useState([]);
-    const [searchTerm, setSearchTerm] = useState(""); // State for search input
-    const [loading, setLoading] = useState(true); // State for loading
-    const [isPlayerOpen, setIsPlayerOpen] = useState(false); // State for the modal
-    const [selectedMovie, setSelectedMovie] = useState(null); // The movie to play
-    const [viewMode, setViewMode] = useState("normal"); // State for toggling between views
-    const [searchResults, setSearchResults] = useState([]); // Results for dropdown
+  const [allMovies, setAllMovies]       = useState([]);
+  const [searchTerm, setSearchTerm]     = useState("");
+  const [loading, setLoading]           = useState(true);
+  const [isPlayerOpen, setIsPlayerOpen] = useState(false);
+  const [selectedMovie, setSelectedMovie] = useState(null);
+  const [viewMode, setViewMode]         = useState("normal");
+  const [searchResults, setSearchResults] = useState([]);
 
-    const fetchMovies = async () => {
-        setLoading(true); // Start loading
-        try {
-            const response = await fetch("/api/movie");
-            const data = await response.json();
-            setAllMovies(data);
-        } catch (error) {
-            console.error("Failed to fetch movies:", error);
-        } finally {
-            setLoading(false); // End loading
-        }
-    };
+  const fetchMovies = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch("/1922.json");
+      const data = await response.json();
+      setAllMovies(data);
+    } catch (error) {
+      console.error("Failed to fetch movies:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    useEffect(() => {
-        fetchMovies();
-    }, []);
+  useEffect(() => { fetchMovies(); }, []);
 
-    // Filter movies based on the search term
-    const filteredMovies = allMovies.filter((movie) => {
-        const lowerSearchTerm = searchTerm.toLowerCase();
-        const titleMatch = movie.title.toLowerCase().includes(lowerSearchTerm);
-        const yearMatch = movie.year.toString().includes(lowerSearchTerm);
-        const silentMatch =
-            "silent".startsWith(lowerSearchTerm) && movie.silent;
-
-        return titleMatch || yearMatch || silentMatch; // Match any condition
-    });
-
-    // Group movies by year
-    const groupByYear = (movies) => {
-        return movies.reduce((groups, movie) => {
-            const year = movie.year; // Get the year
-            if (!groups[year]) {
-                groups[year] = [];
-            }
-            groups[year].push(movie);
-            return groups;
-        }, {});
-    };
-
-    const moviesByYear = groupByYear(filteredMovies);
-
-    // Open modal with selected movie
-    const handleCardClick = (movie) => {
-        setSelectedMovie(movie);
-        setIsPlayerOpen(true);
-    };
-
-    // Close modal
-    const handleClosePlayer = () => {
-        setSelectedMovie(null);
-        setIsPlayerOpen(false);
-    };
-
-    // Handle search input change
-    const handleSearchChange = (e) => {
-        const term = e.target.value;
-        setSearchTerm(term);
-
-        if (term) {
-            const results = allMovies.filter((movie) => {
-                const lowerTerm = term.toLowerCase();
-                return (
-                    movie.title.toLowerCase().includes(lowerTerm) ||
-                    movie.year.toString().includes(lowerTerm)
-                );
-            });
-
-            setSearchResults(results);
-            setViewMode("normal"); // Automatically switch to normal mode
-        } else {
-            setSearchResults([]);
-        }
-    };
-
-    // Handle dropdown item click
-    const handleDropdownSelect = (movie) => {
-        setSearchTerm(movie.title); // Set the search term to the selected movie's title
-        setSearchResults([]); // Clear the dropdown
-    };
-
+  const filteredMovies = allMovies.filter((movie) => {
+    const q = searchTerm.toLowerCase();
     return (
-        <section className="p-4 flex flex-col items-center font-jost ">
-            {/* Search bar and toggle button */}
-            <SearchBarToggle
-                searchTerm={searchTerm}
-                onSearchChange={handleSearchChange} // Pass handleSearchChange function
-                viewMode={viewMode}
-                setViewMode={setViewMode}
-            />
-
-            {/* Conditionally render content */}
-            {loading ? (
-                <div className="text-center text-gray-500 mt-16">
-                    <h2 className="text-lg font-semibold text-white animate-pulse">
-                        🎥 Loading movies...
-                    </h2>
-                    <p className="mt-2 text-sm text-white">
-                        Grab some popcorn while we fetch the films! 🍿
-                    </p>
-                </div>
-            ) : viewMode === "byYear" ? (
-                <div className="w-full flex flex-col items-start">
-                {Object.keys(moviesByYear)
-                    .sort((a, b) => a - b)
-                    .map((year) => (
-                    <div key={year} className="w-full">
-                        {/* Year Label */}
-                        <div className="text-white font-bold text-xl mt-8 mb-4 border-b border-gray-500 pb-2">
-                        {year}
-                        </div>
-
-                        {/* Movies for the Year */}
-                        <div className="flex overflow-x-auto scroll-smooth scrollbar-hide gap-2 sm:gap-5">
-                        {moviesByYear[year].map((movie) => (
-                            <div key={movie.id} className="flex-shrink-0">
-                            <MovieCard movie={movie} onCardClick={handleCardClick} />
-                            </div>
-                        ))}
-                        </div>
-                    </div>
-                    ))}
-                </div>
-            ) : (
-                <div className='flex flex-wrap justify-center gap-2 sm:gap-5'>
-                    {filteredMovies.map((movie, index) => (
-                        <MovieCard key={movie.id} movie={movie} onCardClick={handleCardClick} />
-                    ))}
-                </div>
-            )}
-
-            {/* Modal */}
-            <MovieModal
-                isOpen={isPlayerOpen}
-                movie={selectedMovie}
-                onClose={handleClosePlayer}
-            />
-        </section>
+      movie.title.toLowerCase().includes(q) ||
+      movie.year.toString().includes(q) ||
+      ("silent".startsWith(q) && movie.silent)
     );
+  });
+
+  const groupByYear = (movies) =>
+    movies.reduce((groups, movie) => {
+      const y = movie.year;
+      if (!groups[y]) groups[y] = [];
+      groups[y].push(movie);
+      return groups;
+    }, {});
+
+  const moviesByYear = groupByYear(filteredMovies);
+
+  const handleCardClick   = (movie) => { setSelectedMovie(movie); setIsPlayerOpen(true); };
+  const handleClosePlayer = ()      => { setSelectedMovie(null);  setIsPlayerOpen(false); };
+
+  const handleSearchChange = (e) => {
+    const term = e.target.value;
+    setSearchTerm(term);
+    if (term) {
+      const results = allMovies.filter((m) =>
+        m.title.toLowerCase().includes(term.toLowerCase()) ||
+        m.year.toString().includes(term)
+      );
+      setSearchResults(results);
+      setViewMode("normal");
+    } else {
+      setSearchResults([]);
+    }
+  };
+
+  return (
+    <section className="px-4 pb-12 flex flex-col items-center font-josefin">
+
+      <SearchBarToggle
+        searchTerm={searchTerm}
+        onSearchChange={handleSearchChange}
+        viewMode={viewMode}
+        setViewMode={setViewMode}
+      />
+
+      {loading ? (
+        <LoadingScreen />
+      ) : viewMode === "byYear" ? (
+        <div className="w-full flex flex-col items-start">
+          {Object.keys(moviesByYear)
+            .sort((a, b) => a - b)
+            .map((year) => (
+              <div key={year} className="w-full">
+                <YearHeading year={year} />
+                <div className="flex overflow-x-auto scroll-smooth scrollbar-hide gap-3 sm:gap-4 pb-2">
+                  {moviesByYear[year].map((movie) => (
+                    <div key={movie.id} className="flex-shrink-0">
+                      <MovieCard movie={movie} onCardClick={handleCardClick} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          <OrnamentsRow />
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
+            {filteredMovies.map((movie) => (
+              <MovieCard key={movie.id} movie={movie} onCardClick={handleCardClick} />
+            ))}
+          </div>
+          {filteredMovies.length > 0 && <OrnamentsRow />}
+        </>
+      )}
+
+      <MovieModal
+        isOpen={isPlayerOpen}
+        movie={selectedMovie}
+        onClose={handleClosePlayer}
+      />
+    </section>
+  );
 };
 
 export default MovieSearch;

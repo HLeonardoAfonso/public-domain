@@ -1,21 +1,12 @@
-import Mango from "@/models/movie";
-import connectToMango from "@/utils/database";
-import { NextResponse } from "next/server";
-
-// export async function POST(request) {
-//     const { title, minutes, year } = await request.json();
-//     await connectToMango();
-//     await Movie.create({ title, minutes, year });
-//     return NextResponse.json({ message: "Movie Created" }, { status: 201 } );
-// }
+import { promises as fs } from 'fs';
+import path from 'path';
 
 export const GET = async () => {
     try {
-        console.log("movie route")
-        await connectToMango();
-        const movieData = await Mango.find()
+        const filePath = path.join(process.cwd(), 'public', '1922.json');
+        const fileContents = await fs.readFile(filePath, 'utf8');
+        const movieData = JSON.parse(fileContents);
         
-        console.log("movieData")
         return new Response(JSON.stringify(movieData), { status: 200 })
     } catch (error) {
         return new Response("Failed to fetch movies", { status: 500 })
